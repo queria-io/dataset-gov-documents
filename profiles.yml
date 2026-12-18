@@ -25,39 +25,39 @@ gov_documents:
             # fdl commit はインライン化された行を断るので、常に切る
             DATA_INLINING_ROW_LIMIT: 0
         # 文書のページを持つ府省のデータセット。読むだけ
-        - path: "ducklake:https://data.queria.io/datasets/queria/mlit/ducklake.duckdb"
+        - path: "ducklake:https://data.queria.io/datasets/queria/mlit/metadata.db"
           alias: mlit
           is_ducklake: true
           read_only: true
-        - path: "ducklake:https://data.queria.io/datasets/queria/mhlw/ducklake.duckdb"
+        - path: "ducklake:https://data.queria.io/datasets/queria/mhlw/metadata.db"
           alias: mhlw
           is_ducklake: true
           read_only: true
-        - path: "ducklake:https://data.queria.io/datasets/queria/mext/ducklake.duckdb"
+        - path: "ducklake:https://data.queria.io/datasets/queria/mext/metadata.db"
           alias: mext
           is_ducklake: true
           read_only: true
-        - path: "ducklake:https://data.queria.io/datasets/queria/cao/ducklake.duckdb"
+        - path: "ducklake:https://data.queria.io/datasets/queria/cao/metadata.db"
           alias: cao
           is_ducklake: true
           read_only: true
-        - path: "ducklake:https://data.queria.io/datasets/queria/maff/ducklake.duckdb"
+        - path: "ducklake:https://data.queria.io/datasets/queria/maff/metadata.db"
           alias: maff
           is_ducklake: true
           read_only: true
-        - path: "ducklake:https://data.queria.io/datasets/queria/cas/ducklake.duckdb"
+        - path: "ducklake:https://data.queria.io/datasets/queria/cas/metadata.db"
           alias: cas
           is_ducklake: true
           read_only: true
-        - path: "ducklake:https://data.queria.io/datasets/queria/env/ducklake.duckdb"
+        - path: "ducklake:https://data.queria.io/datasets/queria/env/metadata.db"
           alias: env
           is_ducklake: true
           read_only: true
-        - path: "ducklake:https://data.queria.io/datasets/queria/soumu/ducklake.duckdb"
+        - path: "ducklake:https://data.queria.io/datasets/queria/soumu/metadata.db"
           alias: soumu
           is_ducklake: true
           read_only: true
-        - path: "ducklake:https://data.queria.io/datasets/queria/meti/ducklake.duckdb"
+        - path: "ducklake:https://data.queria.io/datasets/queria/meti/metadata.db"
           alias: meti
           is_ducklake: true
           read_only: true
