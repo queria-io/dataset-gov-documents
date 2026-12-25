@@ -13,22 +13,44 @@ primary_key:
   - url
 columns:
   - name: dataset
-    title: データセット
+    title:
+      ja: データセット
+      en: Dataset
   - name: publisher
-    title: 府省
+    title:
+      ja: 府省
+      en: Ministry or agency
   - name: kind
-    title: 種類
-    description: white_paper（白書）または plans（行政事業レビューが挙げる計画・通知等）
+    title:
+      ja: 種類
+      en: Kind
+    description:
+      ja: white_paper（白書）または plans（行政事業レビューが挙げる計画・通知等）
+      en: white_paper (white paper) or plans (plans, notices, and other documents listed in the Administrative Project Review)
   - name: url
-    title: PDF の URL
+    title:
+      ja: PDF の URL
+      en: PDF URL
   - name: fetched_url
-    title: 取得した URL
-    description: PDF を取得した URL。移転したページでは移転先の URL
+    title:
+      ja: 取得した URL
+      en: Retrieved URL
+    description:
+      ja: PDF を取得した URL。移転したページでは移転先の URL
+      en: URL from which the PDF was fetched. For moved pages, the URL of the new location
   - name: sha256
-    title: PDF の sha256
+    title:
+      ja: PDF の sha256
+      en: PDF sha256
   - name: title
-    title: 題名
+    title:
+      ja: 題名
+      en: Title
   - name: page_count
-    title: ページ数
+    title:
+      ja: ページ数
+      en: Number of pages
   - name: fetched_at
-    title: 取得日時
+    title:
+      ja: 取得日時
+      en: Retrieval date and time
