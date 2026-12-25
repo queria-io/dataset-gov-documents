@@ -61,6 +61,24 @@ ORDER BY d.document_year DESC, d.series, p.page
 LIMIT 20;
 ```
 
+## 検索の索引（`search-index/`）
+
+ウェブの画面から DuckDB を使わずに検索するための索引を、公開中のテーブルから [static-db-builder](https://github.com/queria-io/static-db-builder) で作ります。Sync の後に `.github/workflows/index.yml` が作り直し、R2 に置きます。
+
+| 索引 | 内容 |
+| --- | --- |
+| `search_documents` | 資料の一覧。同じ PDF は 1 件にし、新しい順にページへ通し番号を振る（`first_page_id`） |
+| `search_postings` | 2 文字の組ごとに、その組があるページを並べたもの。1 件は前のページとの番号の差（36 進）と、ページの中の回数（`A` が 1 回、`Z` は 26 回以上） |
+| `search_pages` | ページの本文、文字の読み方（`pdf`・`ocr`）、ページに出てくる統計 |
+
+検索する側は、語を 2 文字ずつに分けて `search_postings` を引き、すべての組があるページを選んで、`search_pages` の本文に語があるかを確かめます。読む側のコードは `search-index/sdb.generated.ts` を写して使います。
+
+```bash
+cd search-index
+pnpm install
+pnpm test    # 小さな索引を作り、引いた結果を確かめる
+```
+
 ## 出典と利用条件
 
 - 各文書は、国土交通省・厚生労働省・文部科学省・内閣府・農林水産省・内閣官房・環境省・総務省・経済産業省・金融庁のウェブサイトのコンテンツです。各府省のウェブサイトの利用規約（公共データ利用規約 第1.0版 などの政府標準利用規約）に従います。使うときは、文書ごとに出典と加工したことを書いてください

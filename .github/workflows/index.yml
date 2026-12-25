@@ -1,0 +1,48 @@
+name: Index
+
+# 資料の検索の索引 (search-index/) を、公開中の gov_documents から作って R2 に置く。
+# main では stg と本番のバケットの両方に、ほかのブランチでは stg のバケットだけに置く
+on:
+  workflow_run:
+    workflows: [Sync]
+    types: [completed]
+  workflow_dispatch:
+
+concurrency:
+  group: index
+  cancel-in-progress: false
+
+jobs:
+  index:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        bucket: ${{ fromJSON(github.ref == 'refs/heads/main' && '["gov-documents-index-stg", "gov-documents-index"]' || '["gov-documents-index-stg"]') }}
+    defaults:
+      run:
+        working-directory: search-index
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: search-index/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: search-index/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm run deploy && pnpm run prune
+        env:
+          R2_INDEX_BUCKET: ${{ matrix.bucket }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      # 索引の形が変わると、読む側は sdb.generated.ts を写し直すまで新しい索引を読まない。コミットし忘れをここで見つける
+      - run: git diff --exit-code sdb.generated.ts

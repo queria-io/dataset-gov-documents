@@ -1,0 +1,54 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { before, test } from "node:test";
+
+import { createClient } from "static-db-builder/client";
+
+const here = import.meta.dirname;
+const out = join(here, "out");
+
+const bytesOf = (data: Uint8Array) => new Uint8Array(data).buffer;
+
+const open = async () => {
+  const { search } = await import("../sdb.generated.ts");
+  const files = (path: string) => readFile(join(out, path)).then(bytesOf, () => null);
+  return createClient(search, {
+    files,
+    range: async (path: string, offset: number, length: number) =>
+      bytesOf((await readFile(join(out, path))).subarray(offset, offset + length)),
+  });
+};
+
+before(() => execFileSync(join(here, "../node_modules/.bin/sdb"), ["deploy"], { cwd: here }));
+
+test("同じ PDF は 1 件にし、新しい資料から順にページの番号を振る", async () => {
+  const documents = await (await open()).search_documents.all();
+  assert.deepEqual(
+    documents.map((d) => [d.first_page_id, d.page_count, d.kind, d.document_date, d.document_year]),
+    [
+      [1, 1, "council_material", "2025-04-01", 2025],
+      [2, 2, "white_paper", "", 2024],
+      [4, 1, "plans", "", 0],
+    ],
+  );
+  assert.equal(documents.at(-1)?.url, "https://example.go.jp/moved.pdf");
+});
+
+test("2 文字の組から、ページの番号の差と回数を引ける", async () => {
+  const db = await open();
+  const [hit] = await db.search_postings.byTerm("手不");
+  assert.deepEqual([hit?.page_count, hit?.pages], [3, "1A1A1B"]);
+  // 全角の英字は半角の小文字で引く
+  assert.equal((await db.search_postings.byTerm("dx"))[0]?.pages, "3A");
+});
+
+test("ページの本文と、出てくる統計を引ける", async () => {
+  const [page] = await (await open()).search_pages.byId(2);
+  assert.equal(page?.text, "建設業の人手不足が続く");
+  assert.deepEqual(
+    JSON.parse(page?.statistics ?? "").map((s: { statistic: string }) => s.statistic),
+    ["労働力調査", "建設工事施工統計調査"],
+  );
+});
