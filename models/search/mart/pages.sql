@@ -1,25 +1,26 @@
 {# 文書のページ。同じ中身の PDF（sha256 が同じ）が複数のデータセットにあっても 1 回だけ持つ #}
 
+{%- set sources = [
+    ('white_papers', ['mlit', 'mhlw', 'mext', 'cao', 'maff', 'cas', 'env', 'soumu', 'fsa']),
+    ('councils', ['mlit', 'mhlw', 'cas']),
+    ('plans', ['mlit', 'mhlw', 'mext', 'cao', 'maff', 'cas', 'env', 'soumu', 'meti']),
+] %}
+
 WITH all_pages AS (
-    SELECT sha256, page, page_label, text FROM mlit.white_paper.pages
-    UNION ALL
-    SELECT sha256, page, page_label, text FROM mhlw.plans.pages
-    UNION ALL
-    SELECT sha256, page, page_label, text FROM mext.plans.pages
-    UNION ALL
-    SELECT sha256, page, page_label, text FROM cao.plans.pages
-    UNION ALL
-    SELECT sha256, page, page_label, text FROM maff.plans.pages
-    UNION ALL
-    SELECT sha256, page, page_label, text FROM mlit.plans.pages
-    UNION ALL
-    SELECT sha256, page, page_label, text FROM cas.plans.pages
-    UNION ALL
-    SELECT sha256, page, page_label, text FROM env.plans.pages
-    UNION ALL
-    SELECT sha256, page, page_label, text FROM soumu.plans.pages
-    UNION ALL
-    SELECT sha256, page, page_label, text FROM meti.plans.pages
+    {%- for schema, names in sources %}
+    {%- set outer = loop %}
+    {%- for name in names %}
+    SELECT
+        sha256,
+        page,
+        page_label,
+        text,
+        {{ "'pdf'" if schema == 'plans' else 'transcription' }} AS transcription,
+        {{ outer.index }} AS priority
+    FROM {{ name }}.{{ schema }}.pages
+    {{- '\n    UNION ALL' if not (loop.last and outer.last) }}
+    {%- endfor %}
+    {%- endfor %}
 ),
 
 first_url AS (
@@ -36,8 +37,10 @@ SELECT DISTINCT ON (p.sha256, p.page)
     p.page,
     p.page_label,
     p.text,
+    p.transcription,
     length(regexp_replace(p.text, '\s+', '', 'g'))::INTEGER AS chars,
     u.url || '#page=' || p.page AS page_url
 FROM all_pages AS p
 JOIN first_url AS u USING (sha256)
-ORDER BY p.sha256, p.page
+-- 白書と会議の資料は、文字の無いページを文字認識で読んでいるので、計画の本文より先に使う
+ORDER BY p.sha256, p.page, p.priority

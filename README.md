@@ -6,7 +6,8 @@
 
 | データセット | 種類（`kind`） | 内容 |
 | --- | --- | --- |
-| `mlit` | `white_paper` | 国土交通白書（令和3年版から） |
+| `mlit`・`mhlw`・`mext`・`cao`・`maff`・`cas`・`env`・`soumu`・`fsa` | `white_paper` | 2021 年からの白書と年次報告 |
+| `mlit`・`mhlw`・`cas` | `council_material` | 審議会などの会議で府省が出した資料。企業・団体・有識者が出した資料は含まない |
 | `mlit`・`mhlw`・`mext`・`cao`・`maff`・`cas`・`env`・`soumu`・`meti` | `plans` | 行政事業レビューのシートが「関係する計画・通知等」に挙げる、その府省のサイトの PDF |
 
 ページの本文の取り出し（文字化けの修正を含む）は、元の府省のデータセットで行っています。このデータセットはそれをまとめて索引を作るだけで、文書を取得しません。
@@ -15,9 +16,10 @@
 
 | テーブル | 内容 |
 | --- | --- |
-| `search.documents` | 1 行が 1 つのデータセットの 1 つの URL。府省・種類・題名・sha256・ページ数 |
+| `search.documents` | 1 行が 1 つのデータセットの 1 つの URL。府省・種類・白書か会議の名前・年・題名・sha256・ページ数 |
 | `search.pages` | 1 行が 1 ページ。本文・文字数・PDF の該当ページの URL |
 | `search.page_bigrams` | 1 行が 1 ページ × 2 文字の組。出現回数を持ち、全文検索の索引に使う |
+| `search.page_statistics` | 1 行が 1 ページ × 1 スキーマ。ページに名前が出てくる統計と、その統計を収録しているデータセットのスキーマ |
 
 行政事業レビューの事業と結び付けるときは、`queria/rssystem` の `review.related_plans` の `plan_url` と `search.documents` の `url` を結合します。
 
@@ -47,10 +49,22 @@ ORDER BY score DESC
 LIMIT 5;
 ```
 
+労働力調査を出典に挙げている白書のページを、新しい順に並べる:
+
+```sql
+SELECT d.publisher, d.series, d.issue, d.title, p.page, p.page_url
+FROM gov_documents.search.page_statistics AS s
+JOIN gov_documents.search.pages AS p USING (page_id)
+JOIN gov_documents.search.documents AS d USING (sha256)
+WHERE s.dataset = 'e_stat' AND s.schema_name = 'labor' AND s.is_source AND d.kind = 'white_paper'
+ORDER BY d.document_year DESC, d.series, p.page
+LIMIT 20;
+```
+
 ## 出典と利用条件
 
-- 各文書は、国土交通省・厚生労働省・文部科学省・内閣府・農林水産省・内閣官房・環境省・総務省・経済産業省のウェブサイトのコンテンツです。各府省のウェブサイトの利用規約（公共データ利用規約 第1.0版 などの政府標準利用規約）に従います。使うときは、文書ごとに出典と加工したことを書いてください
-- 図表には府省以外の著作物が含まれることがあります。このデータセットは本文の文字だけを持ち、PDF の原本は保存していません
+- 各文書は、国土交通省・厚生労働省・文部科学省・内閣府・農林水産省・内閣官房・環境省・総務省・経済産業省・金融庁のウェブサイトのコンテンツです。各府省のウェブサイトの利用規約（公共データ利用規約 第1.0版 などの政府標準利用規約）に従います。使うときは、文書ごとに出典と加工したことを書いてください
+- 図表には府省以外の著作物が含まれることがあります。このデータセットは本文の文字だけを持ちます。白書と会議の資料の PDF の原本は、各府省のデータセットのアセットにあります（`search.documents` の `dataset` と `asset_sha256`）
 
 ## ビルド
 
@@ -60,6 +74,6 @@ uv sync
 bash scripts/build.sh
 ```
 
-dbt build が、`queria/mlit`・`queria/mhlw`・`queria/mext`・`queria/cao`・`queria/maff`・`queria/cas`・`queria/env`・`queria/soumu`・`queria/meti` の公開データを読んでテーブルを作り直します。GitHub Actions の Sync は main への push と毎月 15 日に動きます。
+dbt build が、`queria/mlit`・`queria/mhlw`・`queria/mext`・`queria/cao`・`queria/maff`・`queria/cas`・`queria/env`・`queria/soumu`・`queria/meti`・`queria/fsa`・`queria/e_stat` の公開データを読んでテーブルを作り直します。GitHub Actions の Sync は main への push と毎月 15 日に動きます。
 
 府省の文書を読むときは、各データセットの公開カタログ `metadata.db` を読み取り専用で開きます。参照先の設定は `uv run python -m unittest discover -s tests` で確認できます。

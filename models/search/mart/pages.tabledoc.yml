@@ -4,6 +4,7 @@ description: |-
   search.documents の PDF の本文をページごとにまとめたテーブルです。1 行が 1 つの PDF の 1 ページです。同じ中身の PDF は 1 回だけ持ちます。
 
   - text は各府省のデータセットが PDF から取り出して NFKC で正規化した本文です。段組みや図の中の文字は、読む順になっていないことがあります
+  - 文字の入っていないページは、国立国会図書館の NDLOCR-Lite（CC BY 4.0）で画像から読んだ文字です（transcription が ocr）。読み誤りがあります。plans の PDF は文字認識をしていません
   - chars は空白と改行を除いた文字数で、BM25 の文書の長さに使います
   - page_id は search.page_bigrams がページを指す番号です。ビルドのたびに振り直すので、ほかのデータセットからは sha256 と page で指してください
   - page_url で PDF の該当ページを開けます
@@ -24,6 +25,10 @@ columns:
     description: PDF に付いている印刷上のページ番号
   - name: text
     title: 本文
+  - name: transcription
+    title: 文字起こしの方法
+    description: pdf（PDF に入っている文字）・ocr（文字認識）
+    dimension: categorical
   - name: chars
     title: 文字数
     description: 空白と改行を除いた本文の文字数

@@ -61,3 +61,11 @@ gov_documents:
           alias: meti
           is_ducklake: true
           read_only: true
+        - path: "ducklake:https://data.queria.io/datasets/queria/fsa/metadata.db"
+          alias: fsa
+          is_ducklake: true
+          read_only: true
+        - path: "ducklake:https://data.queria.io/datasets/queria/e_stat/metadata.db"
+          alias: e_stat
+          is_ducklake: true
+          read_only: true

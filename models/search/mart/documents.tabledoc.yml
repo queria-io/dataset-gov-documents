@@ -3,31 +3,54 @@ title: 文書
 description: |-
   府省のデータセットが持つ文書（PDF）の一覧です。1 行が 1 つのデータセットの 1 つの URL です。
 
-  - dataset は文書を持つ Queria のデータセット（mlit・mhlw・mext・cao・maff・cas・env・soumu・meti）、kind はそのデータセットの中の種類です。white_paper は国土交通白書、plans は行政事業レビューのシートが「関係する計画・通知等」に挙げる PDF です
+  - dataset は文書を持つ Queria のデータセット（mlit・mhlw・mext・cao・maff・cas・env・soumu・meti・fsa）です
+  - kind は文書の種類です。white_paper は白書と年次報告、council_material は審議会などの会議で府省が出した資料、plans は行政事業レビューのシートが「関係する計画・通知等」に挙げる PDF です。同じ URL が複数の種類にあるときは、この順に 1 つを使います
+  - 会議で企業・団体・有識者が出した資料は入っていません。題名とリンクは、各データセットの councils.materials にあります
+  - 白書は、章ごとの PDF と全体の PDF の両方が入っていることがあります
   - sha256 は PDF の中身の sha256 で、search.pages はこの値で文書を指します。同じ中身の PDF が別の URL で載っていると、sha256 が同じ行が複数あります
   - 行政事業レビューの事業と結び付けるときは、queria/rssystem の review.related_plans の plan_url と url を結合します
   - fetched_url は PDF を取得した URL です。移転したページ（首相官邸のサイトから内閣官房のサイトに移った会議の資料など）では url と異なります
 primary_key:
   - dataset
-  - kind
   - url
 columns:
   - name: dataset
     title: データセット
   - name: publisher
     title: 府省
+  - name: publisher_legal_entity_number
+    title: 府省の法人番号
   - name: kind
     title: 種類
-    description: white_paper（白書）または plans（行政事業レビューが挙げる計画・通知等）
+    description: white_paper（白書）・council_material（会議の資料）・plans（行政事業レビューが挙げる計画・通知等）
+    dimension: categorical
   - name: url
     title: PDF の URL
   - name: fetched_url
     title: 取得した URL
     description: PDF を取得した URL。移転したページでは移転先の URL
-  - name: sha256
-    title: PDF の sha256
+  - name: listing_url
+    title: 掲載ページの URL
+    description: PDF へのリンクがあるページ。plans では NULL
+  - name: series
+    title: 白書か会議の名前
+    description: plans では NULL
+  - name: issue
+    title: 年版か回
+    description: 白書は年版を西暦で表した値、会議の資料は「第3回」の形。plans では NULL
+  - name: document_date
+    title: 開催日
+    description: 会議の開催日。会議の資料だけに入る
+  - name: document_year
+    title: 年
+    description: 白書の年版か、会議の開催日の年。plans では NULL
   - name: title
     title: 題名
+  - name: sha256
+    title: PDF の sha256
+  - name: asset_sha256
+    title: PDF の原本
+    description: dataset のデータセットに保存した PDF の sha256。plans では NULL
   - name: page_count
     title: ページ数
   - name: fetched_at
