@@ -24,16 +24,19 @@ const open = async () => {
 before(() => execFileSync(join(here, "../node_modules/.bin/sdb"), ["deploy"], { cwd: here }));
 
 test("同じ PDF は 1 件にし、新しい資料から順にページの番号を振る", async () => {
-  const documents = await (await open()).search_documents.all();
+  const db = await open();
+  const documents = await db.search_documents.all();
   assert.deepEqual(
-    documents.map((d) => [d.first_page_id, d.page_count, d.kind, d.document_date, d.document_year]),
+    documents.map((d) => [d.first_page_id, d.page_count, d.kind, d.document_year]),
     [
-      [1, 1, "council_material", "2025-04-01", 2025],
-      [2, 2, "white_paper", "", 2024],
-      [4, 1, "plans", "", 0],
+      [1, 1, "council_material", 2025],
+      [2, 2, "white_paper", 2024],
+      [4, 1, "plans", 0],
     ],
   );
-  assert.equal(documents.at(-1)?.url, "https://example.go.jp/moved.pdf");
+  const fileOf = async (id: number) => (await db.search_document_files.byId(id))[0];
+  assert.equal((await fileOf(1))?.document_date, "2025-04-01");
+  assert.equal((await fileOf(4))?.url, "https://example.go.jp/moved.pdf");
 });
 
 test("2 文字の組から、ページの番号の差と回数を引ける", async () => {
