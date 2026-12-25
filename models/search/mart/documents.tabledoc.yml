@@ -1,5 +1,7 @@
 $schema: https://tabledoc.queria.io/schemas/table/v1.json
-title: 文書
+title:
+  ja: 文書
+  en: Documents
 description: |-
   府省のデータセットが持つ文書（PDF）の一覧です。1 行が 1 つのデータセットの 1 つの URL です。
 
