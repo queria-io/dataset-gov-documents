@@ -1,0 +1,49 @@
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
+title:
+  ja: 文書と国の予算事業の対応
+  en: Budget projects related to documents
+description: |-
+  文書と、行政事業レビューの最新の年度の予算事業の対応です。1 行が 1 つの PDF と 1 つの事業の組です。
+
+  - 事業のシートが「関係する計画・通知等」に挙げている文書（is_listed が true）と、事業の名前が本文に出てくる文書（mention_page_count が 1 以上）を収録します
+  - review_year と project_id で rssystem.review.projects と結合できます。事業のページは https://queria.io/budget-projects/jp/<project_id> です
+  - 本文から探すのは、「事業」「補助金」「交付金」「助成金」で終わる 8 文字以上の名前だけです。同じ名前の事業が 2 つ以上あるものは除いています
+  - 文書が書かれた年度に、同じ名前で別の事業だったことがあります
+primary_key:
+  - sha256
+  - project_id
+columns:
+  - name: sha256
+    title:
+      ja: PDF の sha256
+      en: PDF sha256
+    description:
+      ja: search.documents と search.pages の sha256
+      en: sha256 in search.documents and search.pages
+  - name: review_year
+    title:
+      ja: 事業年度
+      en: Review year
+  - name: project_id
+    title:
+      ja: 予算事業 ID
+      en: Budget project ID
+  - name: project_name
+    title:
+      ja: 事業名
+      en: Project name
+  - name: is_listed
+    title:
+      ja: シートが挙げている文書か
+      en: Listed on the review sheet
+  - name: mention_page_count
+    title:
+      ja: 事業の名前が出てくるページの数
+      en: Number of pages that mention the project
+  - name: first_mention_page
+    title:
+      ja: 事業の名前が最初に出てくるページ
+      en: First page that mentions the project
+    description:
+      ja: 本文に名前が無いときは NULL
+      en: NULL when the name does not appear in the text

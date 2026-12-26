@@ -11,12 +11,18 @@ const source = views(
     documents_csv: "fixture/documents.csv",
     pages_csv: "fixture/pages.csv",
     page_statistics_csv: "fixture/page_statistics.csv",
+    page_laws_csv: "fixture/page_laws.csv",
+    document_budget_projects_csv: "fixture/document_budget_projects.csv",
   }),
   {
     // CSV の列はすべて文字列なので、型を付け直す
     documents: `select * replace (document_date::date as document_date, document_year::integer as document_year) from documents_csv`,
     pages: "select * replace (page_id::integer as page_id, page::integer as page) from pages_csv",
     page_statistics: `select * replace (page_id::integer as page_id, is_source::boolean as is_source) from page_statistics_csv`,
+    page_laws: "select * replace (page_id::integer as page_id) from page_laws_csv",
+    document_budget_projects: `
+      select * replace (is_listed::boolean as is_listed, mention_page_count::integer as mention_page_count,
+        first_mention_page::integer as first_mention_page) from document_budget_projects_csv`,
     // 本番の page_bigrams と同じ区切り方
     page_bigrams: `
       select page_id::integer as page_id, gram, count(*)::integer as tf from (

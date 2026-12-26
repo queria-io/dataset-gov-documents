@@ -20,8 +20,10 @@
 | `search.pages` | 1 行が 1 ページ。本文・文字数・PDF の該当ページの URL |
 | `search.page_bigrams` | 1 行が 1 ページ × 2 文字の組。出現回数を持ち、全文検索の索引に使う |
 | `search.page_statistics` | 1 行が 1 ページ × 1 スキーマ。ページに名前が出てくる統計と、その統計を収録しているデータセットのスキーマ |
+| `search.page_laws` | 1 行が 1 ページ × 1 つの法律。ページに名前か略称が出てくる法律と、e-Gov 法令検索の法令 ID |
+| `search.document_budget_projects` | 1 行が 1 つの PDF × 1 つの予算事業。行政事業レビューのシートが挙げている文書と、事業の名前が本文に出てくる文書 |
 
-行政事業レビューの事業と結び付けるときは、`queria/rssystem` の `review.related_plans` の `plan_url` と `search.documents` の `url` を結合します。
+法律は `queria/e_gov` の `laws.laws` と `law_id` で、予算事業は `queria/rssystem` の `review.projects` と `review_year`・`project_id` で結合できます。
 
 ## 使い方
 
@@ -68,8 +70,11 @@ LIMIT 20;
 | 索引 | 内容 |
 | --- | --- |
 | `search_documents` | 資料の一覧。同じ PDF は 1 件にし、新しい順にページへ通し番号を振る（`first_page_id`） |
+| `search_document_ids` | 資料の ID（`sha256` の先頭 16 文字）から `first_page_id` を引く表。`first_page_id` は作り直すたびに変わるので、資料を URL で指すときは ID を使う |
+| `search_document_links` | 資料に出てくる統計・法律・予算事業。種類（`kind`）ごとに 1 行で、多く出てくる順に 200 件まで持つ |
+| `search_link_documents` | 統計・法律・予算事業（`target` が `datasets/e_stat/labor`・`laws/<法令 ID>`・`budget-projects/<予算事業 ID>`）から、出てくる資料を引く表。新しい順に 10 件まで持つ |
 | `search_postings_0`〜`7` | 2 文字の組ごとに、その組があるページを並べたもの。1 件は前のページとの番号の差（36 進）と、ページの中の回数（`A` が 1 回、`Z` は 26 回以上） |
-| `search_pages_0`〜`3` | ページの本文、文字の読み方（`pdf`・`ocr`）、ページに出てくる統計 |
+| `search_pages_0`〜`3` | ページの本文、文字の読み方（`pdf`・`ocr`）、ページに出てくる統計と法律 |
 
 検索する側は、語を 2 文字ずつに分けて `search_postings` を引き、すべての組があるページを選んで、`search_pages` の本文に語があるかを確かめます。表の番号は、2 文字の組では 2 文字の文字コードの和を 8 で割った余り、ページでは id を 4 で割った余りです。ページが増えても、作るときのメモリと 1 ファイルの大きさが上限に収まるように分けています。読む側のコードは `search-index/sdb.generated.ts` を写して使います。
 
@@ -92,6 +97,6 @@ uv sync
 bash scripts/build.sh
 ```
 
-dbt build が、`queria/mlit`・`queria/mhlw`・`queria/mext`・`queria/cao`・`queria/maff`・`queria/cas`・`queria/env`・`queria/soumu`・`queria/meti`・`queria/fsa`・`queria/digital_agency`・`queria/e_stat` の公開データを読んでテーブルを作り直します。GitHub Actions の Sync は main への push と毎日 11:00 JST に動きます。
+dbt build が、`queria/mlit`・`queria/mhlw`・`queria/mext`・`queria/cao`・`queria/maff`・`queria/cas`・`queria/env`・`queria/soumu`・`queria/meti`・`queria/fsa`・`queria/digital_agency`・`queria/e_stat`・`queria/e_gov`・`queria/rssystem` の公開データを読んでテーブルを作り直します。GitHub Actions の Sync は main への push と毎日 11:00 JST に動きます。
 
 府省の文書を読むときは、各データセットの公開カタログ `metadata.db` を読み取り専用で開きます。参照先の設定は `uv run python -m unittest discover -s tests` で確認できます。

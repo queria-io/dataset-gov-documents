@@ -1,5 +1,5 @@
 dataset,publisher,publisher_legal_entity_number,kind,url,fetched_url,listing_url,series,issue,document_date,document_year,title,sha256,asset_sha256
 mlit,国土交通省,2000012100001,white_paper,https://example.go.jp/r06.pdf,https://example.go.jp/r06.pdf,https://example.go.jp/,国土交通白書,2024,,2024,令和6年版 国土交通白書,aaa,aaa
 mlit,国土交通省,2000012100001,council_material,https://example.go.jp/siryou1.pdf,https://example.go.jp/siryou1.pdf,https://example.go.jp/council,建設部会,第1回,2025-04-01,2025,資料1 建設業の現状,bbb,bbb
-cao,内閣府,2000012010019,plans,https://example.go.jp/plan.pdf,https://example.go.jp/moved.pdf,,,,,,計画,ccc,
+cao,内閣府,2000012010019,plans,https://example.go.jp/plan.pdf,https://example.go.jp/moved.pdf,,,,,,計画,0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef,
 mlit,国土交通省,2000012100001,plans,https://example.go.jp/r06-plan.pdf,https://example.go.jp/r06-plan.pdf,,,,,,白書と同じPDF,aaa,
