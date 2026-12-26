@@ -67,6 +67,10 @@ gov_documents:
           alias: fsa
           is_ducklake: true
           read_only: true
+        - path: "ducklake:https://data.queria.io/datasets/queria/digital_agency/metadata.db"
+          alias: digital_agency
+          is_ducklake: true
+          read_only: true
         - path: "ducklake:https://data.queria.io/datasets/queria/e_stat/metadata.db"
           alias: e_stat
           is_ducklake: true

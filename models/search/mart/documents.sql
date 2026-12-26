@@ -1,8 +1,8 @@
 {# 府省のデータセットの文書の一覧。1 行が 1 つのデータセットの 1 つの URL。
    同じ URL が複数の種類で載っているときは、白書・会議の資料・計画の順に 1 つを使う #}
 
-{%- set white_papers = ['mlit', 'mhlw', 'mext', 'cao', 'maff', 'cas', 'env', 'soumu', 'fsa'] %}
-{%- set councils = ['mlit', 'mhlw', 'cas'] %}
+{%- set white_papers = ['mlit', 'mhlw', 'mext', 'cao', 'maff', 'cas', 'env', 'soumu', 'fsa', 'digital_agency'] %}
+{%- set councils = ['mlit', 'mhlw', 'cas', 'digital_agency'] %}
 {#- (データセット, 府省, 法人番号) -#}
 {%- set publishers = [
     ('mlit', '国土交通省', '2000012100001'),
@@ -15,6 +15,7 @@
     ('soumu', '総務省', '2000012020001'),
     ('meti', '経済産業省', '4000012090001'),
     ('fsa', '金融庁', '6000012010023'),
+    ('digital_agency', 'デジタル庁', '8000012010038'),
 ] %}
 
 {#- (データセット, URL の列, 取得した URL の列, 取得日時の列)。取得した URL の列が none のデータセットはシートの URL から取得している -#}
