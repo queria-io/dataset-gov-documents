@@ -51,7 +51,12 @@ const NUMBERED = `
     from (${NUMBERED_DOCUMENTS}) d join pages p using (sha256)
   )`;
 
-const PAGES = `${NUMBERED}
+// 全部を 1 つの表にすると、ページが増えたときに、作るときのメモリと 1 ファイルの大きさの上限を超える。
+// ページは id、2 文字の組は文字コードで同じ大きさに分け、表を 1 つずつ作る。読む側も同じ式で表を選ぶ
+const PAGE_PARTS = 4;
+const POSTING_PARTS = 8;
+
+const pagesOf = (part: number) => `${NUMBERED}
   select n.id, coalesce(p.text, '') as text, coalesce(p.transcription, '') as transcription,
     coalesce(s.statistics, '[]') as statistics
   from numbered n join pages p using (page_id) left join (
@@ -59,15 +64,20 @@ const PAGES = `${NUMBERED}
         'dataset': dataset, 'schema_name': schema_name, 'statistic': statistic, 'is_source': is_source
       } order by is_source desc, dataset, schema_name))::varchar as statistics
     from page_statistics group by page_id
-  ) s using (page_id)`;
+  ) s using (page_id)
+  where n.id % ${PAGE_PARTS} = ${part}`;
 
 // 2 文字の組ごとに、その組があるページを並べる。
 // 1 件は、前のページの id との差（36 進）と、ページの中の回数（A は 1 回、Z は 26 回以上）
-const POSTINGS = `${NUMBERED},
+const postingsOf = (part: number) => `${NUMBERED},
+  grams as (
+    select ${folded("gram")} as term, page_id, tf from page_bigrams
+    where regexp_full_match(gram, '[\\p{L}\\p{N}]{2}')
+  ),
   counted as (
-    select ${folded("b.gram")} as term, n.id, sum(b.tf) as tf
-    from page_bigrams b join numbered n using (page_id)
-    where regexp_full_match(b.gram, '[\\p{L}\\p{N}]{2}') group by all
+    select g.term, n.id, sum(g.tf) as tf
+    from grams g join numbered n using (page_id)
+    where (unicode(g.term) + unicode(substr(g.term, 2))) % ${POSTING_PARTS} = ${part} group by all
   ),
   deltas as (
     select term, id, tf, id - coalesce(lag(id) over (partition by term order by id), 0) as delta from counted
@@ -76,12 +86,15 @@ const POSTINGS = `${NUMBERED},
     string_agg(lower(to_base(delta, 36)) || chr(64 + least(tf, 26)::integer), '' order by id) as pages
   from deltas group by term`;
 
+const parts = <T>(name: string, count: number, valueOf: (part: number) => T): Record<string, T> =>
+  Object.fromEntries(Array.from({ length: count }, (_, part) => [`${name}_${part}`, valueOf(part)]));
+
 export const withTables = (source: SourcePlugin) =>
   views(source, {
     search_documents: DOCUMENTS,
     search_document_files: DOCUMENT_FILES,
-    search_pages: PAGES,
-    search_postings: POSTINGS,
+    ...parts("search_pages", PAGE_PARTS, pagesOf),
+    ...parts("search_postings", POSTING_PARTS, postingsOf),
   });
 
 export const config = {
@@ -89,8 +102,8 @@ export const config = {
   indexes: {
     search_documents: { all: all({ order: ["first_page_id"] }) },
     search_document_files: { byId: exact("first_page_id") },
-    search_pages: { byId: exact("id") },
-    search_postings: { byTerm: exact("term") },
+    ...parts("search_pages", PAGE_PARTS, () => ({ byId: exact("id") })),
+    ...parts("search_postings", POSTING_PARTS, () => ({ byTerm: exact("term") })),
   },
   // 「する」のような語は、130 万ページで 1 件が数 MB になる
   limits: { maxReadBytes: 8 * 1024 * 1024, buildMemoryBytes: 8 * 1024 ** 3 },

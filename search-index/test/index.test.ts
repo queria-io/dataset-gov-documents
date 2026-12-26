@@ -21,6 +21,15 @@ const open = async () => {
   });
 };
 
+type Db = Awaited<ReturnType<typeof open>>;
+
+// 読む側と同じ式で表を選ぶ
+const postingsOf = (db: Db, term: string) => {
+  const [first = 0, second = 0] = Array.from(term, (char) => char.codePointAt(0) ?? 0);
+  const part = ((first + second) % 8) as 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
+  return db[`search_postings_${part}`].byTerm(term);
+};
+
 before(() => execFileSync(join(here, "../node_modules/.bin/sdb"), ["deploy"], { cwd: here }));
 
 test("同じ PDF は 1 件にし、新しい資料から順にページの番号を振る", async () => {
@@ -41,14 +50,14 @@ test("同じ PDF は 1 件にし、新しい資料から順にページの番号
 
 test("2 文字の組から、ページの番号の差と回数を引ける", async () => {
   const db = await open();
-  const [hit] = await db.search_postings.byTerm("手不");
+  const [hit] = await postingsOf(db, "手不");
   assert.deepEqual([hit?.page_count, hit?.pages], [3, "1A1A1B"]);
   // 全角の英字は半角の小文字で引く
-  assert.equal((await db.search_postings.byTerm("dx"))[0]?.pages, "3A");
+  assert.equal((await postingsOf(db, "dx"))[0]?.pages, "3A");
 });
 
 test("ページの本文と、出てくる統計を引ける", async () => {
-  const [page] = await (await open()).search_pages.byId(2);
+  const [page] = await (await open()).search_pages_2.byId(2);
   assert.equal(page?.text, "建設業の人手不足が続く");
   assert.deepEqual(
     JSON.parse(page?.statistics ?? "").map((s: { statistic: string }) => s.statistic),
