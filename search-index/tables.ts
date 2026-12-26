@@ -44,6 +44,9 @@ const DOCUMENT_FILES = `
     ${optional("document_date", "publisher_legal_entity_number", "listing_url", "asset_sha256")}
   from (${NUMBERED_DOCUMENTS}) d`;
 
+// 資料の URL に使う id から、作り直すたびに変わる first_page_id を引く
+const DOCUMENT_IDS = `select left(sha256, 16) as id, first_page_id from (${NUMBERED_DOCUMENTS})`;
+
 // 索引のページの id と、page_id の対応
 const NUMBERED = `
   with numbered as (
@@ -120,6 +123,7 @@ export const withTables = (source: SourcePlugin) =>
   parallel(views(copied(source), {
     search_documents: DOCUMENTS,
     search_document_files: DOCUMENT_FILES,
+    search_document_ids: DOCUMENT_IDS,
     ...parts("search_pages", PAGE_PARTS, pagesOf),
     ...parts("search_postings", POSTING_PARTS, postingsOf),
   }));
@@ -129,6 +133,7 @@ export const config = {
   indexes: {
     search_documents: { all: all({ order: ["first_page_id"] }) },
     search_document_files: { byId: exact("first_page_id") },
+    search_document_ids: { byId: exact("id") },
     ...parts("search_pages", PAGE_PARTS, () => ({ byId: exact("id") })),
     ...parts("search_postings", POSTING_PARTS, () => ({ byTerm: exact("term") })),
   },

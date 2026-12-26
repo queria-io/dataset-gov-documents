@@ -68,6 +68,7 @@ LIMIT 20;
 | 索引 | 内容 |
 | --- | --- |
 | `search_documents` | 資料の一覧。同じ PDF は 1 件にし、新しい順にページへ通し番号を振る（`first_page_id`） |
+| `search_document_ids` | 資料の ID（`sha256` の先頭 16 文字）から `first_page_id` を引く表。`first_page_id` は作り直すたびに変わるので、資料を URL で指すときは ID を使う |
 | `search_postings_0`〜`7` | 2 文字の組ごとに、その組があるページを並べたもの。1 件は前のページとの番号の差（36 進）と、ページの中の回数（`A` が 1 回、`Z` は 26 回以上） |
 | `search_pages_0`〜`3` | ページの本文、文字の読み方（`pdf`・`ocr`）、ページに出てくる統計 |
 
