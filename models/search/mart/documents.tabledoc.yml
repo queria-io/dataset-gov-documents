@@ -3,13 +3,15 @@ title: 文書
 description: |-
   府省のデータセットが持つ文書（PDF）の一覧です。1 行が 1 つのデータセットの 1 つの URL です。
 
-  - dataset は文書を持つ Queria のデータセット（mlit・mhlw・mext・cao・maff・cas・env・soumu・meti）、kind はそのデータセットの中の種類です。white_paper は国土交通白書、plans は行政事業レビューのシートが「関係する計画・通知等」に挙げる PDF です
+  - dataset は文書を持つ Queria のデータセット（mlit・mhlw・mext・cao・maff・cas・env・soumu・meti・fsa）です
+  - kind は文書の種類です。white_paper は白書と年次報告、council_material は審議会などの会議で府省が出した資料、plans は行政事業レビューのシートが「関係する計画・通知等」に挙げる PDF です。同じ URL が複数の種類にあるときは、この順に 1 つを使います
+  - 会議で企業・団体・有識者が出した資料は入っていません。題名とリンクは、各データセットの councils.materials にあります
+  - 白書は、章ごとの PDF と全体の PDF の両方が入っていることがあります
   - sha256 は PDF の中身の sha256 で、search.pages はこの値で文書を指します。同じ中身の PDF が別の URL で載っていると、sha256 が同じ行が複数あります
   - 行政事業レビューの事業と結び付けるときは、queria/rssystem の review.related_plans の plan_url と url を結合します
   - fetched_url は PDF を取得した URL です。移転したページ（首相官邸のサイトから内閣官房のサイトに移った会議の資料など）では url と異なります
 primary_key:
   - dataset
-  - kind
   - url
 columns:
   - name: dataset
@@ -20,13 +22,18 @@ columns:
     title:
       ja: 府省
       en: Ministry or agency
+  - name: publisher_legal_entity_number
+    title:
+      ja: 府省の法人番号
+      en: Corporate number of the ministry or agency
   - name: kind
     title:
       ja: 種類
       en: Kind
     description:
-      ja: white_paper（白書）または plans（行政事業レビューが挙げる計画・通知等）
-      en: white_paper (white paper) or plans (plans, notices, and other documents listed in the Administrative Project Review)
+      ja: white_paper（白書）・council_material（会議の資料）・plans（行政事業レビューが挙げる計画・通知等）
+      en: white_paper (white paper), council_material (council meeting material), or plans (plans, notices, and other documents listed in the Administrative Project Review)
+    dimension: categorical
   - name: url
     title:
       ja: PDF の URL
@@ -38,14 +45,56 @@ columns:
     description:
       ja: PDF を取得した URL。移転したページでは移転先の URL
       en: URL from which the PDF was fetched. For moved pages, the URL of the new location
-  - name: sha256
+  - name: listing_url
     title:
-      ja: PDF の sha256
-      en: PDF sha256
+      ja: 掲載ページの URL
+      en: Listing page URL
+    description:
+      ja: PDF へのリンクがあるページ。plans では NULL
+      en: Page that links to the PDF. NULL for plans
+  - name: series
+    title:
+      ja: 白書か会議の名前
+      en: White paper or council name
+    description:
+      ja: plans では NULL
+      en: NULL for plans
+  - name: issue
+    title:
+      ja: 年版か回
+      en: Edition or meeting
+    description:
+      ja: 白書は年版を西暦で表した値、会議の資料は「第3回」の形。plans では NULL
+      en: Edition year for white papers, or the meeting number in the form 第3回 (3rd meeting) for council materials. NULL for plans
+  - name: document_date
+    title:
+      ja: 開催日
+      en: Meeting date
+    description:
+      ja: 会議の開催日。会議の資料だけに入る
+      en: Date of the council meeting. Set only for council materials
+  - name: document_year
+    title:
+      ja: 年
+      en: Year
+    description:
+      ja: 白書の年版か、会議の開催日の年。plans では NULL
+      en: Edition year of the white paper, or year of the meeting date. NULL for plans
   - name: title
     title:
       ja: 題名
       en: Title
+  - name: sha256
+    title:
+      ja: PDF の sha256
+      en: PDF sha256
+  - name: asset_sha256
+    title:
+      ja: PDF の原本
+      en: Original PDF
+    description:
+      ja: dataset のデータセットに保存した PDF の sha256。plans では NULL
+      en: sha256 of the PDF stored in the dataset named in the dataset column. NULL for plans
   - name: page_count
     title:
       ja: ページ数

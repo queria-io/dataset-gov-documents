@@ -13,6 +13,8 @@ gov_documents:
       # ビルドが公開ストレージを読むときの名乗り。shared/scripts/build-fdl.sh が queria-build として渡す
       config_options:
         custom_user_agent: "{{ env_var('QUERIA_USER_AGENT', '') }}"
+        # page_bigrams の集計と並べ替えがメモリに収まらないので、超えた分は一時ファイルに書く
+        memory_limit: 8GB
       # fdl checkout が作った作業場のカタログ (SQLite) に書く (shared/scripts/build-fdl.sh)
       attach:
         - path: "ducklake:{{ env_var('FDL_WORKING') }}"
@@ -59,5 +61,13 @@ gov_documents:
           read_only: true
         - path: "ducklake:https://data.queria.io/datasets/queria/meti/metadata.db"
           alias: meti
+          is_ducklake: true
+          read_only: true
+        - path: "ducklake:https://data.queria.io/datasets/queria/fsa/metadata.db"
+          alias: fsa
+          is_ducklake: true
+          read_only: true
+        - path: "ducklake:https://data.queria.io/datasets/queria/e_stat/metadata.db"
+          alias: e_stat
           is_ducklake: true
           read_only: true

@@ -1,0 +1,40 @@
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
+title: ページに出てくる統計
+description: |-
+  文書のページに名前が出てくる統計と、その統計を収録している Queria のデータセットのスキーマの対応です。1 行が 1 ページと 1 スキーマの組です。
+
+  - 図や文章の数字のもとになった統計を、元の表で確かめるために使います。スキーマのページは https://queria.io/datasets/queria/<dataset>/<schema_name> です
+  - 統計の名前は、e_stat・cao・meti・mlit・mhlw・soumu の各データセットの説明にあるスキーマの題名と、テーブルのトピックから取っています。ここに無い統計は対象外です
+  - is_source が true の行は、「資料」「出典」「出所」の後に統計の名前があるページです。false の行には、統計の名前に触れているだけのページも含みます
+  - 名前の一致だけで対応を付けているので、ページの数字がその表に載っているとは限りません
+primary_key:
+  - page_id
+  - dataset
+  - schema_name
+columns:
+  - name: page_id
+    title:
+      ja: ページの番号
+      en: Page number
+    description:
+      ja: search.pages の page_id。ビルドのたびに振り直す
+      en: page_id in search.pages. Renumbered on every build
+  - name: dataset
+    title:
+      ja: 統計を収録しているデータセット
+      en: Dataset that contains the statistics
+  - name: schema_name
+    title:
+      ja: 統計を収録しているスキーマ
+      en: Schema that contains the statistics
+  - name: statistic
+    title:
+      ja: 統計の名前
+      en: Name of the statistics
+    description:
+      ja: ページに出てくる書き方。「人口動態統計」のように、正式な名前と違うことがある
+      en: As written on the page. It can differ from the official name
+  - name: is_source
+    title:
+      ja: 出典として挙げているか
+      en: Cited as a source

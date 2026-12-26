@@ -1,0 +1,16 @@
+{
+  "name": "gov-documents-search-index",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.17.1",
+  "scripts": {
+    "build": "sdb build",
+    "deploy": "sdb deploy",
+    "prune": "sdb versions prune --keep 2",
+    "test": "node --experimental-strip-types --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@queria-io/fdl": "^0.32.0",
+    "static-db-builder": "0.15.0"
+  }
+}
