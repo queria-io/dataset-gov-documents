@@ -68,10 +68,10 @@ LIMIT 20;
 | 索引 | 内容 |
 | --- | --- |
 | `search_documents` | 資料の一覧。同じ PDF は 1 件にし、新しい順にページへ通し番号を振る（`first_page_id`） |
-| `search_postings` | 2 文字の組ごとに、その組があるページを並べたもの。1 件は前のページとの番号の差（36 進）と、ページの中の回数（`A` が 1 回、`Z` は 26 回以上） |
-| `search_pages` | ページの本文、文字の読み方（`pdf`・`ocr`）、ページに出てくる統計 |
+| `search_postings_0`〜`7` | 2 文字の組ごとに、その組があるページを並べたもの。1 件は前のページとの番号の差（36 進）と、ページの中の回数（`A` が 1 回、`Z` は 26 回以上） |
+| `search_pages_0`〜`3` | ページの本文、文字の読み方（`pdf`・`ocr`）、ページに出てくる統計 |
 
-検索する側は、語を 2 文字ずつに分けて `search_postings` を引き、すべての組があるページを選んで、`search_pages` の本文に語があるかを確かめます。読む側のコードは `search-index/sdb.generated.ts` を写して使います。
+検索する側は、語を 2 文字ずつに分けて `search_postings` を引き、すべての組があるページを選んで、`search_pages` の本文に語があるかを確かめます。表の番号は、2 文字の組では 2 文字の文字コードの和を 8 で割った余り、ページでは id を 4 で割った余りです。ページが増えても、作るときのメモリと 1 ファイルの大きさが上限に収まるように分けています。読む側のコードは `search-index/sdb.generated.ts` を写して使います。
 
 ```bash
 cd search-index
@@ -92,6 +92,6 @@ uv sync
 bash scripts/build.sh
 ```
 
-dbt build が、`queria/mlit`・`queria/mhlw`・`queria/mext`・`queria/cao`・`queria/maff`・`queria/cas`・`queria/env`・`queria/soumu`・`queria/meti`・`queria/fsa`・`queria/e_stat` の公開データを読んでテーブルを作り直します。GitHub Actions の Sync は main への push と毎月 15 日に動きます。
+dbt build が、`queria/mlit`・`queria/mhlw`・`queria/mext`・`queria/cao`・`queria/maff`・`queria/cas`・`queria/env`・`queria/soumu`・`queria/meti`・`queria/fsa`・`queria/e_stat` の公開データを読んでテーブルを作り直します。GitHub Actions の Sync は main への push と毎日 11:00 JST に動きます。
 
 府省の文書を読むときは、各データセットの公開カタログ `metadata.db` を読み取り専用で開きます。参照先の設定は `uv run python -m unittest discover -s tests` で確認できます。

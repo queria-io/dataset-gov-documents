@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
   schedule:
-    # 毎月 15 日 05:00 JST に元データセットの更新を取り込む（府省のデータセットの月次の更新の後）
-    - cron: "0 20 14 * *"
+    # 毎日 11:00 JST に元データセットの更新を取り込む（会議の資料の毎日の取り込みの後）
+    - cron: "0 2 * * *"
   workflow_dispatch:
 
 concurrency:
