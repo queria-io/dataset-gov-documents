@@ -1,5 +1,7 @@
 $schema: https://tabledoc.queria.io/schemas/table/v1.json
-title: ページに出てくる統計
+title:
+  ja: ページに出てくる統計
+  en: Statistics mentioned on document pages
 description: |-
   文書のページに名前が出てくる統計と、その統計を収録している Queria のデータセットのスキーマの対応です。1 行が 1 ページと 1 スキーマの組です。
 
