@@ -67,8 +67,9 @@ listed AS (
         page_url AS listing_url,
         council AS series,
         meeting AS issue,
-        meeting_date AS document_date,
-        year(meeting_date)::INTEGER AS document_year,
+        -- 取得した日より後の日付は、規則の施行日などを開催日と読んだもの
+        if(meeting_date <= retrieved_at::DATE, meeting_date, NULL) AS document_date,
+        if(meeting_date <= retrieved_at::DATE, year(meeting_date), NULL)::INTEGER AS document_year,
         concat_ws(' ', label, title) AS title,
         sha256,
         asset_sha256,
