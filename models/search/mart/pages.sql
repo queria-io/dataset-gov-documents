@@ -1,8 +1,8 @@
 {# 文書のページ。同じ中身の PDF（sha256 が同じ）が複数のデータセットにあっても 1 回だけ持つ #}
 
 {%- set sources = [
-    ('white_papers', ['mlit', 'mhlw', 'mext', 'cao', 'maff', 'cas', 'env', 'soumu', 'fsa']),
-    ('councils', ['mlit', 'mhlw', 'cas']),
+    ('white_papers', ['mlit', 'mhlw', 'mext', 'cao', 'maff', 'cas', 'env', 'soumu', 'fsa', 'digital_agency']),
+    ('councils', ['mlit', 'mhlw', 'cas', 'digital_agency']),
     ('plans', ['mlit', 'mhlw', 'mext', 'cao', 'maff', 'cas', 'env', 'soumu', 'meti']),
 ] %}
 
