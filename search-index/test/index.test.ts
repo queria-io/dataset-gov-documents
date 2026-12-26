@@ -48,6 +48,13 @@ test("同じ PDF は 1 件にし、新しい資料から順にページの番号
   assert.equal((await fileOf(4))?.url, "https://example.go.jp/moved.pdf");
 });
 
+test("資料の id から first_page_id を引ける", async () => {
+  const db = await open();
+  assert.deepEqual(await db.search_document_ids.byId("0123456789abcdef"), [
+    { id: "0123456789abcdef", first_page_id: 4 },
+  ]);
+});
+
 test("2 文字の組から、ページの番号の差と回数を引ける", async () => {
   const db = await open();
   const [hit] = await postingsOf(db, "手不");
