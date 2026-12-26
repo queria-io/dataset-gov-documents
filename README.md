@@ -92,6 +92,6 @@ uv sync
 bash scripts/build.sh
 ```
 
-dbt build が、`queria/mlit`・`queria/mhlw`・`queria/mext`・`queria/cao`・`queria/maff`・`queria/cas`・`queria/env`・`queria/soumu`・`queria/meti`・`queria/fsa`・`queria/e_stat` の公開データを読んでテーブルを作り直します。GitHub Actions の Sync は main への push と毎月 15 日に動きます。
+dbt build が、`queria/mlit`・`queria/mhlw`・`queria/mext`・`queria/cao`・`queria/maff`・`queria/cas`・`queria/env`・`queria/soumu`・`queria/meti`・`queria/fsa`・`queria/e_stat` の公開データを読んでテーブルを作り直します。GitHub Actions の Sync は main への push と毎日 11:00 JST に動きます。
 
 府省の文書を読むときは、各データセットの公開カタログ `metadata.db` を読み取り専用で開きます。参照先の設定は `uv run python -m unittest discover -s tests` で確認できます。
