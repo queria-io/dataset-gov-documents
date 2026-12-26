@@ -61,13 +61,16 @@ const POSTING_PARTS = 8;
 
 const pagesOf = (part: number) => `${NUMBERED}
   select n.id, coalesce(p.text, '') as text, coalesce(p.transcription, '') as transcription,
-    coalesce(s.statistics, '[]') as statistics
+    coalesce(s.statistics, '[]') as statistics, coalesce(l.laws, '[]') as laws
   from numbered n join pages p using (page_id) left join (
     select page_id, to_json(list({
         'dataset': dataset, 'schema_name': schema_name, 'statistic': statistic, 'is_source': is_source
       } order by is_source desc, dataset, schema_name))::varchar as statistics
     from page_statistics group by page_id
-  ) s using (page_id)
+  ) s using (page_id) left join (
+    select page_id, to_json(list({'law_id': law_id, 'law_title': law_title} order by law_id))::varchar as laws
+    from page_laws group by page_id
+  ) l using (page_id)
   where n.id % ${PAGE_PARTS} = ${part}`;
 
 // 2 文字の組ごとに、その組があるページを並べる。
@@ -89,6 +92,53 @@ const postingsOf = (part: number) => `${NUMBERED},
   select term, count(*)::integer as page_count,
     string_agg(lower(to_base(delta, 36)) || chr(64 + least(tf, 26)::integer), '' order by id) as pages
   from deltas group by term`;
+
+// 資料が挙げている統計・法律・国の事業。page は最初に出てくるページで、シートが挙げているだけの事業では 0
+const LINKED = `
+  with linked as (
+    select p.sha256, 'datasets/' || s.dataset || '/' || s.schema_name as target,
+      max_by(s.statistic, length(s.statistic)) as name,
+      count(*)::integer as page_count, min(p.page)::integer as page, bool_or(s.is_source) as is_source
+    from page_statistics s join pages p using (page_id) group by all
+    union all
+    select p.sha256, 'laws/' || l.law_id, l.law_title, count(*)::integer, min(p.page)::integer, false
+    from page_laws l join pages p using (page_id) group by all
+    union all
+    select sha256, 'budget-projects/' || project_id, project_name, mention_page_count,
+      coalesce(first_mention_page, 0)::integer, is_listed
+    from document_budget_projects
+  )`;
+/** 1 つの資料に載せる、種類ごとの件数。多い白書でも、出てくる法律は 200 に届かない */
+const LINKS = 200;
+/** 1 つの統計・法律・事業に載せる、新しい順の資料の件数 */
+const LINKED_DOCUMENTS = 10;
+
+const DOCUMENT_LINKS = `${LINKED},
+  ranked as (
+    select *, split_part(target, '/', 1) as kind,
+      row_number() over (partition by sha256, split_part(target, '/', 1) order by is_source desc, page_count desc, target) as nth
+    from linked
+  )
+  select d.first_page_id, r.kind, count(*)::integer as total,
+    to_json(list({
+      'target': target, 'name': name, 'page_count': r.page_count, 'page': page, 'is_source': is_source
+    } order by nth) filter (nth <= ${LINKS}))::varchar as links
+  from ranked r join (${NUMBERED_DOCUMENTS}) d using (sha256) group by all`;
+
+const LINK_DOCUMENTS = `${LINKED},
+  ranked as (
+    select l.*, d.* exclude (sha256, page_count),
+      row_number() over (partition by l.target order by d.first_page_id) as nth
+    from linked l join (${NUMBERED_DOCUMENTS}) d using (sha256)
+  )
+  select target, count(*)::integer as total,
+    to_json(list({
+      'sha256': sha256, 'kind': kind, 'publisher': publisher, 'title': coalesce(title, ''),
+      'series': coalesce(series, ''), 'issue': coalesce(issue, ''),
+      'document_date': coalesce(document_date::varchar, ''), 'document_year': coalesce(document_year, 0),
+      'page_count': page_count, 'page': page, 'is_source': is_source
+    } order by nth) filter (nth <= ${LINKED_DOCUMENTS}))::varchar as documents
+  from ranked group by target`;
 
 const parts = <T>(name: string, count: number, valueOf: (part: number) => T): Record<string, T> =>
   Object.fromEntries(Array.from({ length: count }, (_, part) => [`${name}_${part}`, valueOf(part)]));
@@ -124,6 +174,8 @@ export const withTables = (source: SourcePlugin) =>
     search_documents: DOCUMENTS,
     search_document_files: DOCUMENT_FILES,
     search_document_ids: DOCUMENT_IDS,
+    search_document_links: DOCUMENT_LINKS,
+    search_link_documents: LINK_DOCUMENTS,
     ...parts("search_pages", PAGE_PARTS, pagesOf),
     ...parts("search_postings", POSTING_PARTS, postingsOf),
   }));
@@ -134,6 +186,8 @@ export const config = {
     search_documents: { all: all({ order: ["first_page_id"] }) },
     search_document_files: { byId: exact("first_page_id") },
     search_document_ids: { byId: exact("id") },
+    search_document_links: { byId: exact("first_page_id") },
+    search_link_documents: { byTarget: exact("target") },
     ...parts("search_pages", PAGE_PARTS, () => ({ byId: exact("id") })),
     ...parts("search_postings", POSTING_PARTS, () => ({ byTerm: exact("term") })),
   },
