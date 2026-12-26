@@ -1,6 +1,8 @@
 $schema: https://tabledoc.queria.io/schemas/dataset/v1.json
 name: gov_documents
-title: 府省の文書の全文検索
+title:
+  ja: 府省の文書の全文検索
+  en: Full-text search of Japanese government documents
 description: |-
   府省のデータセットが持つ文書（PDF）のページを 1 つにまとめ、2 文字ずつ区切った索引で全文検索できるようにしたデータセットです。白書、審議会などの会議で府省が出した資料、行政事業レビューのシートが「関係する計画・通知等」に挙げる PDF を収録しています。各ページは PDF の URL とページ番号を持ち、元の文書の該当ページを開けます。ページに名前が出てくる統計から、その統計を収録しているデータセットもたどれます。
 
@@ -80,4 +82,6 @@ spatial_coverage:
 update_frequency: monthly
 schemas:
   - name: search
-    title: 全文検索
+    title:
+      ja: 全文検索
+      en: Full-text search
