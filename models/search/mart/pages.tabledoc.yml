@@ -13,24 +13,50 @@ primary_key:
   - page
 columns:
   - name: page_id
-    title: ページの番号
-    description: search.page_bigrams がページを指す番号。ビルドのたびに振り直す
+    title:
+      ja: ページの番号
+      en: Page number
+    description:
+      ja: search.page_bigrams がページを指す番号。ビルドのたびに振り直す
+      en: Number that search.page_bigrams uses to refer to a page. Reassigned on every build
   - name: sha256
-    title: PDF の sha256
+    title:
+      ja: PDF の sha256
+      en: PDF sha256
   - name: page
-    title: ページ
-    description: PDF の 1 始まりのページ番号
+    title:
+      ja: ページ
+      en: Page
+    description:
+      ja: PDF の 1 始まりのページ番号
+      en: 1-based page number of the PDF
   - name: page_label
-    title: ページラベル
-    description: PDF に付いている印刷上のページ番号
+    title:
+      ja: ページラベル
+      en: Page label
+    description:
+      ja: PDF に付いている印刷上のページ番号
+      en: Printed page number on the PDF
   - name: text
-    title: 本文
+    title:
+      ja: 本文
+      en: Body text
   - name: transcription
-    title: 文字起こしの方法
-    description: pdf（PDF に入っている文字）・ocr（文字認識）
+    title:
+      ja: 文字起こしの方法
+      en: Transcription method
+    description:
+      ja: pdf（PDF に入っている文字）・ocr（文字認識）
+      en: pdf (text embedded in the PDF) or ocr (optical character recognition)
     dimension: categorical
   - name: chars
-    title: 文字数
-    description: 空白と改行を除いた本文の文字数
+    title:
+      ja: 文字数
+      en: Number of characters
+    description:
+      ja: 空白と改行を除いた本文の文字数
+      en: Number of characters in the body text, excluding whitespace and line breaks
   - name: page_url
-    title: ページの URL
+    title:
+      ja: ページの URL
+      en: Page URL

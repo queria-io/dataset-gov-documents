@@ -11,10 +11,18 @@ primary_key:
   - gram
 columns:
   - name: page_id
-    title: ページの番号
-    description: search.pages の page_id
+    title:
+      ja: ページの番号
+      en: Page number
+    description:
+      ja: search.pages の page_id
+      en: page_id in search.pages
   - name: gram
     title: 2-gram
   - name: tf
-    title: 出現回数
-    description: そのページの本文に gram が現れる回数
+    title:
+      ja: 出現回数
+      en: Number of occurrences
+    description:
+      ja: そのページの本文に gram が現れる回数
+      en: Number of times the gram appears in the body text of the page

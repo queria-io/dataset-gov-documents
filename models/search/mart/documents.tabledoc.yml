@@ -15,43 +15,91 @@ primary_key:
   - url
 columns:
   - name: dataset
-    title: データセット
+    title:
+      ja: データセット
+      en: Dataset
   - name: publisher
-    title: 府省
+    title:
+      ja: 府省
+      en: Ministry or agency
   - name: publisher_legal_entity_number
-    title: 府省の法人番号
+    title:
+      ja: 府省の法人番号
+      en: Corporate number of the ministry or agency
   - name: kind
-    title: 種類
-    description: white_paper（白書）・council_material（会議の資料）・plans（行政事業レビューが挙げる計画・通知等）
+    title:
+      ja: 種類
+      en: Kind
+    description:
+      ja: white_paper（白書）・council_material（会議の資料）・plans（行政事業レビューが挙げる計画・通知等）
+      en: white_paper (white paper), council_material (council meeting material), or plans (plans, notices, and other documents listed in the Administrative Project Review)
     dimension: categorical
   - name: url
-    title: PDF の URL
+    title:
+      ja: PDF の URL
+      en: PDF URL
   - name: fetched_url
-    title: 取得した URL
-    description: PDF を取得した URL。移転したページでは移転先の URL
+    title:
+      ja: 取得した URL
+      en: Retrieved URL
+    description:
+      ja: PDF を取得した URL。移転したページでは移転先の URL
+      en: URL from which the PDF was fetched. For moved pages, the URL of the new location
   - name: listing_url
-    title: 掲載ページの URL
-    description: PDF へのリンクがあるページ。plans では NULL
+    title:
+      ja: 掲載ページの URL
+      en: Listing page URL
+    description:
+      ja: PDF へのリンクがあるページ。plans では NULL
+      en: Page that links to the PDF. NULL for plans
   - name: series
-    title: 白書か会議の名前
-    description: plans では NULL
+    title:
+      ja: 白書か会議の名前
+      en: White paper or council name
+    description:
+      ja: plans では NULL
+      en: NULL for plans
   - name: issue
-    title: 年版か回
-    description: 白書は年版を西暦で表した値、会議の資料は「第3回」の形。plans では NULL
+    title:
+      ja: 年版か回
+      en: Edition or meeting
+    description:
+      ja: 白書は年版を西暦で表した値、会議の資料は「第3回」の形。plans では NULL
+      en: Edition year for white papers, or the meeting number in the form 第3回 (3rd meeting) for council materials. NULL for plans
   - name: document_date
-    title: 開催日
-    description: 会議の開催日。会議の資料だけに入る
+    title:
+      ja: 開催日
+      en: Meeting date
+    description:
+      ja: 会議の開催日。会議の資料だけに入る
+      en: Date of the council meeting. Set only for council materials
   - name: document_year
-    title: 年
-    description: 白書の年版か、会議の開催日の年。plans では NULL
+    title:
+      ja: 年
+      en: Year
+    description:
+      ja: 白書の年版か、会議の開催日の年。plans では NULL
+      en: Edition year of the white paper, or year of the meeting date. NULL for plans
   - name: title
-    title: 題名
+    title:
+      ja: 題名
+      en: Title
   - name: sha256
-    title: PDF の sha256
+    title:
+      ja: PDF の sha256
+      en: PDF sha256
   - name: asset_sha256
-    title: PDF の原本
-    description: dataset のデータセットに保存した PDF の sha256。plans では NULL
+    title:
+      ja: PDF の原本
+      en: Original PDF
+    description:
+      ja: dataset のデータセットに保存した PDF の sha256。plans では NULL
+      en: sha256 of the PDF stored in the dataset named in the dataset column. NULL for plans
   - name: page_count
-    title: ページ数
+    title:
+      ja: ページ数
+      en: Number of pages
   - name: fetched_at
-    title: 取得日時
+    title:
+      ja: 取得日時
+      en: Retrieval date and time

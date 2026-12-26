@@ -13,14 +13,28 @@ primary_key:
   - schema_name
 columns:
   - name: page_id
-    title: ページの番号
-    description: search.pages の page_id。ビルドのたびに振り直す
+    title:
+      ja: ページの番号
+      en: Page number
+    description:
+      ja: search.pages の page_id。ビルドのたびに振り直す
+      en: page_id in search.pages. Renumbered on every build
   - name: dataset
-    title: 統計を収録しているデータセット
+    title:
+      ja: 統計を収録しているデータセット
+      en: Dataset that contains the statistics
   - name: schema_name
-    title: 統計を収録しているスキーマ
+    title:
+      ja: 統計を収録しているスキーマ
+      en: Schema that contains the statistics
   - name: statistic
-    title: 統計の名前
-    description: ページに出てくる書き方。「人口動態統計」のように、正式な名前と違うことがある
+    title:
+      ja: 統計の名前
+      en: Name of the statistics
+    description:
+      ja: ページに出てくる書き方。「人口動態統計」のように、正式な名前と違うことがある
+      en: As written on the page. It can differ from the official name
   - name: is_source
-    title: 出典として挙げているか
+    title:
+      ja: 出典として挙げているか
+      en: Cited as a source
