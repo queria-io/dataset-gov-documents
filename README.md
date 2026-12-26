@@ -6,8 +6,8 @@
 
 | データセット | 種類（`kind`） | 内容 |
 | --- | --- | --- |
-| `mlit`・`mhlw`・`mext`・`cao`・`maff`・`cas`・`env`・`soumu`・`fsa` | `white_paper` | 2021 年からの白書と年次報告 |
-| `mlit`・`mhlw`・`cas` | `council_material` | 審議会などの会議で府省が出した資料。企業・団体・有識者が出した資料は含まない |
+| `mlit`・`mhlw`・`mext`・`cao`・`maff`・`cas`・`env`・`soumu`・`fsa`・`digital_agency` | `white_paper` | 2021 年からの白書と年次報告 |
+| `mlit`・`mhlw`・`cas`・`digital_agency` | `council_material` | 審議会などの会議で府省が出した資料。企業・団体・有識者が出した資料は含まない |
 | `mlit`・`mhlw`・`mext`・`cao`・`maff`・`cas`・`env`・`soumu`・`meti` | `plans` | 行政事業レビューのシートが「関係する計画・通知等」に挙げる、その府省のサイトの PDF |
 
 ページの本文の取り出し（文字化けの修正を含む）は、元の府省のデータセットで行っています。このデータセットはそれをまとめて索引を作るだけで、文書を取得しません。
@@ -92,6 +92,6 @@ uv sync
 bash scripts/build.sh
 ```
 
-dbt build が、`queria/mlit`・`queria/mhlw`・`queria/mext`・`queria/cao`・`queria/maff`・`queria/cas`・`queria/env`・`queria/soumu`・`queria/meti`・`queria/fsa`・`queria/e_stat` の公開データを読んでテーブルを作り直します。GitHub Actions の Sync は main への push と毎日 11:00 JST に動きます。
+dbt build が、`queria/mlit`・`queria/mhlw`・`queria/mext`・`queria/cao`・`queria/maff`・`queria/cas`・`queria/env`・`queria/soumu`・`queria/meti`・`queria/fsa`・`queria/digital_agency`・`queria/e_stat` の公開データを読んでテーブルを作り直します。GitHub Actions の Sync は main への push と毎日 11:00 JST に動きます。
 
 府省の文書を読むときは、各データセットの公開カタログ `metadata.db` を読み取り専用で開きます。参照先の設定は `uv run python -m unittest discover -s tests` で確認できます。
