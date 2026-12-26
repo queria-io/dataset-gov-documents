@@ -71,3 +71,12 @@ gov_documents:
           alias: e_stat
           is_ducklake: true
           read_only: true
+        # 文書と結び付ける、法令と予算事業
+        - path: "ducklake:https://data.queria.io/datasets/queria/e_gov/metadata.db"
+          alias: e_gov
+          is_ducklake: true
+          read_only: true
+        - path: "ducklake:https://data.queria.io/datasets/queria/rssystem/metadata.db"
+          alias: rssystem
+          is_ducklake: true
+          read_only: true

@@ -1,0 +1,40 @@
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
+title:
+  ja: ページに出てくる法律
+  en: Acts mentioned on document pages
+description: |-
+  文書のページに名前が出てくる法律と、e-Gov 法令検索の法令 ID の対応です。1 行が 1 ページと 1 つの法律の組です。
+
+  - law_id は e_gov.laws.laws の law_id と結合できます。法律のページは https://queria.io/laws/jp/<law_id> です
+  - 名前は、今ある法律と憲法の題名と、e-Gov 法令検索にある略称（個人情報保護法、薬機法など）です。政令・省令・条例と、廃止された法律は対象外です。2 つ以上の法律が使う略称も除いています
+  - 「施行規則」や「施行令」の前にある法律の名前も数えます
+  - 名前の一致だけで対応を付けているので、名前に触れているだけのページも含みます
+primary_key:
+  - page_id
+  - law_id
+columns:
+  - name: page_id
+    title:
+      ja: ページの番号
+      en: Page number
+    description:
+      ja: search.pages の page_id。ビルドのたびに振り直す
+      en: page_id in search.pages. Renumbered on every build
+  - name: law_id
+    title:
+      ja: 法令 ID
+      en: Law ID
+    description:
+      ja: e-Gov 法令検索の法令 ID
+      en: Law ID used by e-Gov Law Search
+  - name: law_title
+    title:
+      ja: 法律の題名
+      en: Act title
+  - name: mention
+    title:
+      ja: ページに出てくる名前
+      en: Name as written on the page
+    description:
+      ja: 題名か略称。両方が出てくるページでは長いほう
+      en: The title or an abbreviation. The longer one when both appear
