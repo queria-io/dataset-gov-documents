@@ -69,15 +69,16 @@ const pagesOf = (part: number) => `${NUMBERED}
 
 // 2 文字の組ごとに、その組があるページを並べる。
 // 1 件は、前のページの id との差（36 進）と、ページの中の回数（A は 1 回、Z は 26 回以上）
+// 変換と正規表現は遅いので、異なる組だけに当てる
 const postingsOf = (part: number) => `${NUMBERED},
-  grams as (
-    select ${folded("gram")} as term, page_id, tf from page_bigrams
+  terms as (
+    select gram, ${folded("gram")} as term from (select distinct gram from page_bigrams)
     where regexp_full_match(gram, '[\\p{L}\\p{N}]{2}')
   ),
   counted as (
-    select g.term, n.id, sum(g.tf) as tf
-    from grams g join numbered n using (page_id)
-    where (unicode(g.term) + unicode(substr(g.term, 2))) % ${POSTING_PARTS} = ${part} group by all
+    select t.term, n.id, sum(b.tf) as tf
+    from page_bigrams b join terms t using (gram) join numbered n using (page_id)
+    where (unicode(t.term) + unicode(substr(t.term, 2))) % ${POSTING_PARTS} = ${part} group by all
   ),
   deltas as (
     select term, id, tf, id - coalesce(lag(id) over (partition by term order by id), 0) as delta from counted
@@ -89,13 +90,39 @@ const postingsOf = (part: number) => `${NUMBERED},
 const parts = <T>(name: string, count: number, valueOf: (part: number) => T): Record<string, T> =>
   Object.fromEntries(Array.from({ length: count }, (_, part) => [`${name}_${part}`, valueOf(part)]));
 
+type Snapshot = Awaited<ReturnType<SourcePlugin["snapshot"]>>;
+const withEach = async (
+  input: Snapshot,
+  change: (name: string, table: Snapshot["tables"][string]) => Promise<Snapshot["tables"][string]>,
+): Promise<Snapshot> => ({
+  ...input,
+  tables: Object.fromEntries(
+    await Array.fromAsync(Object.entries(input.tables), async ([name, table]) => [name, await change(name, table)]),
+  ),
+});
+
+/** 元の表を手元に写す。分けた表を作るたびに、公開の URL から読み直さないため */
+const copied = (source: SourcePlugin): SourcePlugin => ({
+  snapshot: async (context) =>
+    withEach(await source.snapshot(context), async (name, table) => {
+      await context.db.run(`create temp table "copy_${name}" as select * from ${table.relation}`);
+      return { ...table, relation: `temp."copy_${name}"` };
+    }),
+});
+
+/** 並びが結果に影響するところは SQL で order by を付けているので、4 スレッドで作らせる */
+const parallel = (source: SourcePlugin): SourcePlugin => ({
+  snapshot: async (context) =>
+    withEach(await source.snapshot(context), async (_, table) => ({ ...table, stored: true })),
+});
+
 export const withTables = (source: SourcePlugin) =>
-  views(source, {
+  parallel(views(copied(source), {
     search_documents: DOCUMENTS,
     search_document_files: DOCUMENT_FILES,
     ...parts("search_pages", PAGE_PARTS, pagesOf),
     ...parts("search_postings", POSTING_PARTS, postingsOf),
-  });
+  }));
 
 export const config = {
   schema: "search",
