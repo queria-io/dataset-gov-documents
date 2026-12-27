@@ -17,5 +17,6 @@ class CatalogsTest(unittest.TestCase):
                 self.assertTrue(entry["read_only"])
                 self.assertEqual(
                     entry["path"],
-                    f"ducklake:https://data.queria.io/datasets/queria/{entry['alias']}/metadata.db",
+                    "ducklake:{{ env_var('UPSTREAM_CATALOGS', 'https://data.queria.io/datasets/queria') }}"
+                    f"/{entry['alias']}/metadata.db",
                 )
