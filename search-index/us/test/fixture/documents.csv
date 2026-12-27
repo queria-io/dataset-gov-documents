@@ -1,0 +1,3 @@
+report_number,type_id,title,summary,topics,first_published_date,latest_published_date,version_count,page_url,file_url,file_format,asset_sha256
+R10001,R,Export Controls on Semiconductors,Summary,Foreign Affairs|Economic Policy,2020-01-01,2025-04-01,3,https://example.gov/R10001.html,https://example.gov/R10001.pdf,pdf,abc
+IN10002,IN,Older Insight,,Economic Policy,2016-05-01,2016-05-01,1,https://example.gov/IN10002.html,https://example.gov/IN10002.html,html,

@@ -3,3 +3,5 @@ node_modules/
 public/
 test/out/
 test/.sdb/
+us/test/out/
+us/test/.sdb/

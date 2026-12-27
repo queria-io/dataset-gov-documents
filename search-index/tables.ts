@@ -15,7 +15,7 @@ const folded = (column: string) =>
   `lower(translate(${column}, ${literal(chars(0xff01))}, ${literal(chars(0x21))}))`;
 
 /** 値の無い列は空の文字列にする。NULL の有無で索引の形が変わり、読む側と合わなくなるのを防ぐ */
-const optional = (...columns: string[]) =>
+export const optional = (...columns: string[]) =>
   columns.map((column) => `coalesce(d.${column}::varchar, '') as ${column}`).join(", ");
 
 // 新しい資料から順にページへ通し番号を振る。ページの id = 資料の first_page_id + ページ番号 - 1
@@ -140,7 +140,7 @@ const LINK_DOCUMENTS = `${LINKED},
     } order by nth) filter (nth <= ${LINKED_DOCUMENTS}))::varchar as documents
   from ranked group by target`;
 
-const parts = <T>(name: string, count: number, valueOf: (part: number) => T): Record<string, T> =>
+export const parts = <T>(name: string, count: number, valueOf: (part: number) => T): Record<string, T> =>
   Object.fromEntries(Array.from({ length: count }, (_, part) => [`${name}_${part}`, valueOf(part)]));
 
 type Snapshot = Awaited<ReturnType<SourcePlugin["snapshot"]>>;
@@ -155,7 +155,7 @@ const withEach = async (
 });
 
 /** 元の表を手元に写す。分けた表を作るたびに、公開の URL から読み直さないため */
-const copied = (source: SourcePlugin): SourcePlugin => ({
+export const copied = (source: SourcePlugin): SourcePlugin => ({
   snapshot: async (context) =>
     withEach(await source.snapshot(context), async (name, table) => {
       await context.db.run(`create temp table "copy_${name}" as select * from ${table.relation}`);
@@ -164,7 +164,7 @@ const copied = (source: SourcePlugin): SourcePlugin => ({
 });
 
 /** 並びが結果に影響するところは SQL で order by を付けているので、4 スレッドで作らせる */
-const parallel = (source: SourcePlugin): SourcePlugin => ({
+export const parallel = (source: SourcePlugin): SourcePlugin => ({
   snapshot: async (context) =>
     withEach(await source.snapshot(context), async (_, table) => ({ ...table, stored: true })),
 });
