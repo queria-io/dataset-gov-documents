@@ -5,14 +5,7 @@
 
 WITH titles AS (
     {%- for name in datasets %}
-    SELECT '{{ name }}' AS dataset, schema_name, regexp_replace(title, '[（(].*$', '') AS name, 1 AS priority
-    FROM {{ name }}._tabledoc.descriptions
-    WHERE schema_name <> '' AND table_name = '' AND column_name = '' AND language = 'ja'
-    UNION ALL
-    -- 1 つのスキーマに複数の統計があるとき（建設総合統計と建設工事受注動態統計調査など）の名前
-    SELECT DISTINCT '{{ name }}', schema_name, topic, 2
-    FROM {{ name }}._tabledoc.topics
-    WHERE table_name <> '' AND column_name = '' AND language = 'ja' AND length(topic) >= 6
+    {{- statistic_names(name) }}
     {{- '\n    UNION ALL' if not loop.last }}
     {%- endfor %}
 ),
