@@ -14,9 +14,10 @@
     FROM {{ dataset }}._tabledoc.topics
     WHERE table_name <> '' AND column_name = '' AND language = 'ja' AND length(topic) >= 6
 {%- else %}
+    {#- read_json は maximum_object_size の 2 倍のメモリを読み取りごとに確保する。説明の JSON は 1 MB 未満 -#}
     {%- set root = 'https://data.queria.io/datasets/queria/' ~ dataset %}
     {%- set commit = run_query("SELECT refs ->> '$.\"refs/heads/main\"' FROM read_json('" ~ root ~ "/refs.json', columns = {refs: 'JSON'})").rows[0][0] %}
-    {%- set description %}read_json('{{ root }}/commits/{{ commit }}.json', maximum_object_size = 1073741824, columns = {
+    {%- set description %}read_json('{{ root }}/commits/{{ commit }}.json', maximum_object_size = 67108864, columns = {
         'fdl:schemas': 'STRUCT(name VARCHAR, title STRUCT(ja VARCHAR))[]',
         resources: 'STRUCT(name VARCHAR, topics STRUCT(ja VARCHAR[]))[]'
     }){% endset %}
