@@ -1,4 +1,5 @@
-$schema: https://tabledoc.queria.io/schemas/table/v1.json
+$schema: https://fdl.queria.io/schemas/table/v1.json
+table: search.page_statistics
 title:
   ja: ページに出てくる統計
   en: Statistics mentioned on document pages

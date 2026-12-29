@@ -1,4 +1,5 @@
-$schema: https://tabledoc.queria.io/schemas/table/v1.json
+$schema: https://fdl.queria.io/schemas/table/v1.json
+table: search.page_bigrams
 title:
   ja: 文書のページの 2-gram
   en: Bigrams of document pages
