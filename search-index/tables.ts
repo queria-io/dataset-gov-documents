@@ -181,7 +181,6 @@ export const withTables = (source: SourcePlugin) =>
   }));
 
 export const config = {
-  schema: "search",
   indexes: {
     search_documents: { all: all({ order: ["first_page_id"] }) },
     search_document_files: { byId: exact("first_page_id") },

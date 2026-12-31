@@ -17,7 +17,6 @@ export default {
       pages: "select * replace (page::integer as page) from pages_csv",
     }),
   ),
-  schema: "db",
   host: local("./out", { versioned: true }),
   output: "../sdb.generated.ts",
 } satisfies Config;
