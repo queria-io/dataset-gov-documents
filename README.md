@@ -117,3 +117,11 @@ dbt build が、`queria/mlit`・`queria/mhlw`・`queria/mext`・`queria/cao`・`
 ## ライセンス
 
 このリポジトリのコードのライセンスは [MIT](LICENSE.md) です。データには適用されません。データの利用条件は、出典の説明を確認してください。
+
+## 上流データの更新
+
+共通ビルドは `datapackage.json` の `dependencies` から公開バージョンを選び、
+検証したカタログを `UPSTREAM_CATALOGS` に用意します。
+府省別の統計名も同じコミットの目録（`FDL_INPUT_MANIFESTS`）から読み取ります。
+上流を追加するときは接続設定と依存宣言を一緒に更新してください。
+外部入力を増やす場合は `scripts/inputs.json` の判定対象も見直してください。

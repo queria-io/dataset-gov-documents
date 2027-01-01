@@ -1,4 +1,20 @@
 {
+  "dependencies": {
+    "cao": "queria/cao@*",
+    "cas": "queria/cas@*",
+    "digital_agency": "queria/digital_agency@*",
+    "e_gov": "queria/e_gov@*",
+    "e_stat": "queria/e_stat@*",
+    "env": "queria/env@*",
+    "fsa": "queria/fsa@*",
+    "maff": "queria/maff@*",
+    "meti": "queria/meti@*",
+    "mext": "queria/mext@*",
+    "mhlw": "queria/mhlw@*",
+    "mlit": "queria/mlit@*",
+    "rssystem": "queria/rssystem@*",
+    "soumu": "queria/soumu@*"
+  },
   "name": "gov_documents",
   "title": {
     "ja": "府省の文書の全文検索",

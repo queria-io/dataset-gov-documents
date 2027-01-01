@@ -34,6 +34,9 @@ def copy_catalogs(names: list[str], folder: Path) -> None:
 
 
 def main():
+    if os.environ.get("UPSTREAM_CATALOGS"):
+        build()
+        return
     with tempfile.TemporaryDirectory() as folder:
         # ビルドの途中で元のデータセットが更新されても、始めたときのバージョンを読み続ける
         copy_catalogs(upstream_names(Path("profiles.yml").read_text()), Path(folder))
