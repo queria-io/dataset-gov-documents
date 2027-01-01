@@ -7,17 +7,19 @@ WITH chars AS (
     FROM {{ ref('pages') }}
 ),
 
--- range と結合すると 2-gram の行ごとに本文を持ち回って一時ファイルが本文の文字数倍になるので、
--- ページの中でリストにしてから展開する
-grams AS (
-    SELECT page_id, unnest(list_transform(range(1, length(t)), lambda i: substr(t, i, 2))) AS gram
+-- ページの中で数えてから展開する。展開してから全ページ分をまとめて数えると、メモリが足りなくなる
+counts AS (
+    SELECT
+        page_id,
+        unnest(map_entries(list_histogram(
+            list_transform(range(1, length(t)), lambda i: substr(t, i, 2))
+        ))) AS entry
     FROM chars
 )
 
 SELECT
     page_id,
-    gram,
-    count(*)::INTEGER AS tf
-FROM grams
-GROUP BY ALL
+    entry.key AS gram,
+    entry.value::INTEGER AS tf
+FROM counts
 ORDER BY gram, page_id
