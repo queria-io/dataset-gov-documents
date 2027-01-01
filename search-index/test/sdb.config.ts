@@ -35,7 +35,6 @@ const source = views(
 export default {
   ...config,
   source: withTables(source),
-  schema: "db",
   host: local("./out", { versioned: true }),
   output: "../sdb.generated.ts",
 } satisfies Config;

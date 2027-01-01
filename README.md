@@ -67,6 +67,10 @@ LIMIT 20;
 
 ウェブの画面から DuckDB を使わずに検索するための索引を、公開中のテーブルから [static-db-builder](https://github.com/queria-io/static-db-builder) で作ります。Sync の後に `.github/workflows/index.yml` が作り直し、R2 に置きます。
 
+日本と米国の検索索引は、SDB の `source/fdl` でデータセットごとにコミットを確定し、その Iceberg カタログを読みます。特定の版を使って個別に作るときは、対象データセットのバージョンまたはコミット ID を `SDB_FDL_VERSION` に指定します。
+
+SDB の更新で索引の形式が変わるときは、先に新しい索引を公開し、日米の両方が読めることを確認してからウェブ側の生成コードを切り替えます。移行中は旧索引も残してください。
+
 | 索引 | 内容 |
 | --- | --- |
 | `search_documents` | 資料の一覧。同じ PDF は 1 件にし、新しい順にページへ通し番号を振る（`first_page_id`） |
