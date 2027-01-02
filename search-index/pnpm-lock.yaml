@@ -9,11 +9,11 @@ importers:
   .:
     dependencies:
       '@queria-io/fdl':
-        specifier: 0.37.0
-        version: 0.37.0
+        specifier: 0.42.0
+        version: 0.42.0
       static-db-builder:
         specifier: 0.27.0
-        version: 0.27.0(@queria-io/fdl@0.37.0)(squirreling@0.17.17)
+        version: 0.27.0(@queria-io/fdl@0.42.0)(squirreling@0.17.17)
 
 packages:
 
@@ -63,8 +63,8 @@ packages:
   '@duckdb/node-bindings@2.0.0-r.1':
     resolution: {integrity: sha512-R8mrpS9FFUNUL5Xi4NgirZWuP9/1KVEqy6b91a7s7TptIKnu4ZZLch3yBrN+GeWz3hoo5RUctfbaORLRFgqgwQ==}
 
-  '@queria-io/fdl@0.37.0':
-    resolution: {integrity: sha512-bH6ogZWOsgdXYAgu6BjMoawCVOhENkiQSn8gzHqNZgIi5njgRsWxu7gb+pcA5O5B0XtpHNiTLptPUOW88uhGyw==}
+  '@queria-io/fdl@0.42.0':
+    resolution: {integrity: sha512-wvOFlhGyK4EmbHwoMD07urpD4iMINl6Bf6iEGuFoSz4BMNCmffnL28VD2h37zPbY5krzlMyZlxGLN0l0nst42A==}
     engines: {node: '>=20'}
 
   aws4fetch@1.0.20:
@@ -168,7 +168,7 @@ snapshots:
       '@duckdb/node-bindings-win32-arm64': 2.0.0-r.1
       '@duckdb/node-bindings-win32-x64': 2.0.0-r.1
 
-  '@queria-io/fdl@0.37.0':
+  '@queria-io/fdl@0.42.0':
     dependencies:
       hyparquet: 1.35.4
       hyparquet-compressors: 1.1.6
@@ -207,12 +207,12 @@ snapshots:
 
   squirreling@0.17.17: {}
 
-  static-db-builder@0.27.0(@queria-io/fdl@0.37.0)(squirreling@0.17.17):
+  static-db-builder@0.27.0(@queria-io/fdl@0.42.0)(squirreling@0.17.17):
     dependencies:
       '@duckdb/node-api': 2.0.0-r.1
       aws4fetch: 1.0.20
       fzstd: 0.1.1
       hyparquet: 1.35.3
     optionalDependencies:
-      '@queria-io/fdl': 0.37.0
+      '@queria-io/fdl': 0.42.0
       squirreling: 0.17.17
