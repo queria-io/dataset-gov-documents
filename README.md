@@ -112,6 +112,8 @@ bash scripts/build.sh
 
 dbt build が、`queria/mlit`・`queria/mhlw`・`queria/mext`・`queria/cao`・`queria/maff`・`queria/cas`・`queria/env`・`queria/soumu`・`queria/meti`・`queria/fsa`・`queria/digital_agency`・`queria/e_stat`・`queria/e_gov`・`queria/rssystem` の公開データを読んでテーブルを作り直します。GitHub Actions の Sync は main への push と毎日 11:00 JST に動きます。
 
+`search.page_statistics` は、共通ビルドが `FDL_INPUT_MANIFESTS` に用意した各データセットの固定目録から、日本語のスキーマ名とトピックを取得します。既定の言語が日本語以外の場合は日本語訳を使います。固定目録を指定した場合、ファイルが欠けているとビルドは停止します。
+
 府省の文書を読むときは、各データセットの公開カタログ `metadata.db` を手元に写し、読み取り専用で開きます。ビルドの途中で元のデータセットが更新されても、始めたときのバージョンを読みます。参照先の設定は `uv run python -m unittest discover -s tests` で確認できます。
 
 ## ライセンス
