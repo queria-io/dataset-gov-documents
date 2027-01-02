@@ -12,7 +12,7 @@
     "test": "node --experimental-strip-types --test test/*.test.ts us/test/*.test.ts"
   },
   "dependencies": {
-    "@queria-io/fdl": "0.37.0",
+    "@queria-io/fdl": "0.42.0",
     "static-db-builder": "0.27.0"
   }
 }
