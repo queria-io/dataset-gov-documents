@@ -30,7 +30,7 @@ first_url AS (
     GROUP BY sha256
 )
 
-SELECT DISTINCT ON (p.sha256, p.page)
+SELECT
     -- page_bigrams が sha256 の代わりに持つ番号。sha256 とページの順に 1 から振る
     dense_rank() OVER (ORDER BY p.sha256, p.page)::INTEGER AS page_id,
     p.sha256,
@@ -43,4 +43,5 @@ SELECT DISTINCT ON (p.sha256, p.page)
 FROM all_pages AS p
 JOIN first_url AS u USING (sha256)
 -- 白書と会議の資料は、文字の無いページを文字認識で読んでいるので、計画の本文より先に使う
-ORDER BY p.sha256, p.page, p.priority
+QUALIFY row_number() OVER (PARTITION BY p.sha256, p.page ORDER BY p.priority) = 1
+ORDER BY p.sha256, p.page
