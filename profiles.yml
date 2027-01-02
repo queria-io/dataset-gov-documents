@@ -14,7 +14,10 @@ gov_documents:
       config_options:
         custom_user_agent: "{{ env_var('QUERIA_USER_AGENT', '') }}"
         # page_bigrams の並べ替えがメモリに収まらないので、超えた分は一時ファイルに書く
-        memory_limit: 8GB
+        memory_limit: 3072MiB
+        threads: 2
+        enable_external_file_cache: false
+        preserve_insertion_order: false
       # fdl checkout が作った作業場のカタログ (SQLite) に書く (shared/scripts/build-fdl.sh)
       attach:
         - path: "ducklake:{{ env_var('FDL_WORKING') }}"
