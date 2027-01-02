@@ -1,0 +1,18 @@
+name: Verify staging publish
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  verify:
+    if: github.repository == 'queria-io/dataset-gov-documents' && github.ref == 'refs/heads/main'
+    uses: queria-io/dataset-shared/.github/workflows/sync.yml@main
+    with:
+      staging_check: true
+      staging_inputs: true
+    secrets:
+      STG_ACCESS_CLIENT_ID: ${{ secrets.STG_ACCESS_CLIENT_ID }}
+      STG_ACCESS_CLIENT_SECRET: ${{ secrets.STG_ACCESS_CLIENT_SECRET }}
